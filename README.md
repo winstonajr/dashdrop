@@ -7,6 +7,8 @@
 
 Self-hosted LAN file sharing service built in Go with Gin, SQLite (`sqlc`), and a Vue 3 web interface.
 
+![DashDrop Demo](assets/demo.gif)
+
 ## Features
 
 - **Direct disk streaming**: streams multipart uploads to disk via `io.Copy` to keep memory usage low on large files.

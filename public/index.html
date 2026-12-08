@@ -1,307 +1,1108 @@
 <!doctype html>
-<html lang="pt-BR" class="dark">
+<html lang="pt-BR">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>DashDrop • Enterprise LAN File Exchange</title>
-    
-    <!-- Tipografia: Inter + JetBrains Mono -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-    
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-      tailwind.config = {
-        darkMode: 'class',
-        theme: {
-          extend: {
-            fontFamily: {
-              sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
-              mono: ['JetBrains Mono', 'monospace'],
-            },
-            colors: {
-              accent: {
-                50: '#eef2ff',
-                400: '#818cf8',
-                500: '#6366f1',
-                600: '#4f46e5',
-                hover: '#4338ca',
-              },
-              surface: {
-                base: '#090d16',
-                card: 'rgba(15, 23, 42, 0.65)',
-                border: 'rgba(255, 255, 255, 0.08)',
-                subtle: 'rgba(255, 255, 255, 0.03)',
-              }
-            },
-            boxShadow: {
-              'glow': '0 0 50px -10px rgba(99, 102, 241, 0.15)',
-              'glow-active': '0 0 40px rgba(99, 102, 241, 0.35)',
-            }
-          }
+    <title>DashDrop — Troca rápida na rede local</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Fira+Code:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <style>
+      :root {
+        --bg-page: #f5f6f8;
+        --bg-panel: #ffffff;
+        --bg-drop: #eef2f9;
+        --bg-drop-active: #e0eaff;
+        --bg-subtle: #f8fafc;
+        --ink-primary: #111318;
+        --ink-secondary: #475569;
+        --ink-muted: #4b5563;
+        --border-strong: #111318;
+        --border-hairline: #d8dee8;
+        --sonic-blue: #0054e8;
+        --sonic-blue-dark: #003eb3;
+        --sonic-blue-tint: #dbeafe;
+        --sonic-red: #d92626;
+        --sonic-red-hover: #b91c1c;
+        --sonic-gold: #facc15;
+        --sonic-gold-bg: #fef9c3;
+        --sonic-gold-ink: #854d0e;
+        --ok-bg: #dcfce7;
+        --ok-ink: #166534;
+        --err-bg: #fee2e2;
+        --err-ink: #991b1b;
+        --font-sans: 'Archivo', -apple-system, BlinkMacSystemFont, sans-serif;
+        --font-mono: 'Fira Code', ui-monospace, monospace;
+      }
+
+      *, *::before, *::after {
+        box-sizing: border-box;
+      }
+
+      [v-cloak] {
+        display: none;
+      }
+
+      ::selection {
+        background: var(--sonic-blue);
+        color: #ffffff;
+      }
+
+      ::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+      }
+      ::-webkit-scrollbar-track {
+        background: var(--bg-page);
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #b8c2d1;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: var(--sonic-blue);
+      }
+
+      html, body {
+        margin: 0;
+        padding: 0;
+        min-height: 100%;
+        background-color: var(--bg-page);
+        color: var(--ink-primary);
+        font-family: var(--font-sans);
+        -webkit-font-smoothing: antialiased;
+        line-height: 1.45;
+      }
+
+      :focus-visible {
+        outline: 2px solid var(--sonic-blue);
+        outline-offset: 2px;
+      }
+
+      .app-shell {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+
+      /* Barra superior azul cobalto */
+      .topbar {
+        background-color: var(--sonic-blue);
+        color: #ffffff;
+        border-top: 4px solid var(--sonic-gold);
+        border-bottom: 2px solid var(--border-strong);
+      }
+
+      .topbar-inner {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 14px 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+
+      .brand-group {
+        display: flex;
+        align-items: baseline;
+        gap: 14px;
+        flex-wrap: wrap;
+      }
+
+      .brand-title {
+        margin: 0;
+        font-size: 24px;
+        font-weight: 700;
+        letter-spacing: -0.03em;
+        color: #ffffff;
+      }
+
+      .host-tag {
+        font-family: var(--font-mono);
+        font-size: 12px;
+        font-weight: 500;
+        color: #ffffff;
+        background: rgba(0, 0, 0, 0.35);
+        padding: 3px 8px;
+        border: 1px solid rgba(255, 255, 255, 0.35);
+      }
+
+      .topbar-meta {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+
+      .storage-stat {
+        font-family: var(--font-mono);
+        font-size: 12px;
+        color: #eff6ff;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .btn-sync {
+        appearance: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        height: 36px;
+        padding: 0 14px;
+        background: #ffffff;
+        color: var(--ink-primary);
+        border: 1.5px solid var(--border-strong);
+        font-family: var(--font-sans);
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color 120ms ease, transform 100ms ease;
+      }
+
+      .btn-sync:hover:not(:disabled) {
+        background: var(--sonic-gold);
+      }
+
+      .btn-sync:active:not(:disabled) {
+        transform: translateY(1px);
+      }
+
+      .btn-sync:disabled {
+        opacity: 0.65;
+        cursor: wait;
+      }
+
+      .btn-sync:focus-visible {
+        outline-color: var(--sonic-gold);
+      }
+
+      /* Área principal em duas colunas assimétricas */
+      .workspace {
+        max-width: 1280px;
+        width: 100%;
+        margin: 0 auto;
+        padding: 28px 24px 40px;
+        display: grid;
+        grid-template-columns: 360px minmax(0, 1fr);
+        gap: 24px;
+        align-items: start;
+        flex: 1;
+      }
+
+      /* Painel esquerdo: Envio e fila */
+      .drop-panel {
+        background: var(--bg-drop);
+        border: 2px dashed var(--border-strong);
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        transition: background-color 150ms ease, border-color 150ms ease;
+      }
+
+      .drop-panel.is-dragover {
+        background: var(--bg-drop-active);
+        border-color: var(--sonic-blue);
+      }
+
+      .drop-heading {
+        margin: 0;
+        font-size: 19px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        line-height: 1.25;
+        color: var(--ink-primary);
+      }
+
+      .drop-copy {
+        margin: 8px 0 0;
+        font-size: 13.5px;
+        color: var(--ink-secondary);
+        line-height: 1.5;
+      }
+
+      .btn-upload {
+        appearance: none;
+        width: 100%;
+        height: 44px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        background: var(--sonic-red);
+        color: #ffffff;
+        border: 1.5px solid var(--border-strong);
+        font-family: var(--font-sans);
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background-color 120ms ease, transform 100ms ease;
+      }
+
+      .btn-upload:hover {
+        background: var(--sonic-red-hover);
+      }
+
+      .btn-upload:active {
+        transform: translateY(1px);
+      }
+
+      .drop-hint {
+        font-family: var(--font-mono);
+        font-size: 12px;
+        color: var(--ink-secondary);
+        border-top: 1px solid var(--border-hairline);
+        padding-top: 14px;
+      }
+
+      /* Fila de envio */
+      .queue-section {
+        border-top: 1.5px solid var(--border-strong);
+        padding-top: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .queue-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--ink-primary);
+      }
+
+      .queue-item {
+        background: var(--bg-panel);
+        border: 1px solid var(--border-hairline);
+        padding: 10px 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .queue-item-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        font-size: 12.5px;
+      }
+
+      .queue-name {
+        font-weight: 600;
+        color: var(--ink-primary);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .queue-status {
+        font-family: var(--font-mono);
+        font-size: 12px;
+        font-variant-numeric: tabular-nums;
+        flex-shrink: 0;
+      }
+
+      .queue-status.uploading {
+        color: var(--sonic-blue);
+        font-weight: 600;
+      }
+
+      .queue-status.error {
+        color: var(--err-ink);
+        font-weight: 600;
+      }
+
+      .progress-track {
+        width: 100%;
+        height: 6px;
+        background: var(--border-hairline);
+        overflow: hidden;
+      }
+
+      .progress-fill {
+        height: 100%;
+        background: var(--sonic-gold);
+        border-right: 2px solid var(--sonic-blue);
+        transition: width 120ms linear;
+      }
+
+      /* Painel direito: Manifesto de arquivos */
+      .manifest-panel {
+        background: var(--bg-panel);
+        border: 1.5px solid var(--border-strong);
+        min-width: 0;
+      }
+
+      .manifest-toolbar {
+        padding: 14px 20px;
+        border-bottom: 1.5px solid var(--border-strong);
+        background: var(--bg-subtle);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        flex-wrap: wrap;
+      }
+
+      .manifest-title-group {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .manifest-title {
+        margin: 0;
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--ink-primary);
+      }
+
+      .count-pill {
+        font-family: var(--font-mono);
+        font-size: 12px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        background: var(--sonic-blue-tint);
+        color: var(--sonic-blue-dark);
+        padding: 2px 8px;
+      }
+
+      .search-wrap {
+        position: relative;
+        flex: 1;
+        min-width: 220px;
+        max-width: 340px;
+      }
+
+      .search-icon {
+        position: absolute;
+        left: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--ink-muted);
+        pointer-events: none;
+      }
+
+      .search-input {
+        width: 100%;
+        height: 36px;
+        padding: 0 34px 0 32px;
+        border: 1.5px solid var(--border-hairline);
+        background: #ffffff;
+        color: var(--ink-primary);
+        font-family: var(--font-sans);
+        font-size: 13px;
+        transition: border-color 120ms ease;
+      }
+
+      .search-input:focus {
+        outline: none;
+        border-color: var(--sonic-blue);
+      }
+
+      .search-input::placeholder {
+        color: var(--ink-muted);
+      }
+
+      .search-kbd {
+        position: absolute;
+        right: 8px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-family: var(--font-mono);
+        font-size: 12px;
+        color: var(--ink-secondary);
+        border: 1px solid var(--border-hairline);
+        background: var(--bg-subtle);
+        padding: 1px 6px;
+        pointer-events: none;
+      }
+
+      .search-clear {
+        position: absolute;
+        right: 6px;
+        top: 50%;
+        transform: translateY(-50%);
+        appearance: none;
+        background: transparent;
+        border: none;
+        color: var(--ink-secondary);
+        width: 24px;
+        height: 24px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+      }
+
+      .search-clear:hover {
+        color: var(--ink-primary);
+      }
+
+      /* Lista de arquivos */
+      .file-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+
+      .file-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 96px auto;
+        align-items: center;
+        gap: 16px;
+        padding: 13px 20px;
+        border-bottom: 1px solid var(--border-hairline);
+        transition: background-color 100ms ease;
+      }
+
+      .file-row:last-child {
+        border-bottom: none;
+      }
+
+      .file-row:hover {
+        background: #f8faff;
+      }
+
+      .file-identity {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+      }
+
+      .ext-badge {
+        font-family: var(--font-mono);
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        padding: 3px 7px;
+        min-width: 52px;
+        text-align: center;
+        border: 1px solid currentColor;
+        flex-shrink: 0;
+      }
+
+      .ext-doc { color: #1d4ed8; background: #eff6ff; }
+      .ext-sheet { color: #15803d; background: #f0fdf4; }
+      .ext-archive { color: #9a3412; background: #fff7ed; }
+      .ext-media { color: #6d28d9; background: #f5f3ff; }
+      .ext-code { color: #0f172a; background: #f1f5f9; }
+      .ext-default { color: #475569; background: #f8fafc; }
+
+      .file-meta-wrap {
+        min-width: 0;
+      }
+
+      .file-name {
+        margin: 0;
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--ink-primary);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .file-sub {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 2px;
+        font-family: var(--font-mono);
+        font-size: 12px;
+        color: var(--ink-muted);
+      }
+
+      .stamp-copied {
+        background: var(--sonic-gold-bg);
+        color: var(--sonic-gold-ink);
+        font-weight: 600;
+        padding: 1px 6px;
+        border: 1px solid #eab308;
+      }
+
+      .file-size {
+        font-family: var(--font-mono);
+        font-size: 12.5px;
+        font-weight: 500;
+        color: var(--ink-secondary);
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .row-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        justify-content: flex-end;
+      }
+
+      .btn-row {
+        appearance: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        height: 32px;
+        padding: 0 11px;
+        background: #ffffff;
+        color: var(--ink-primary);
+        border: 1px solid var(--border-hairline);
+        font-family: var(--font-sans);
+        font-size: 12.5px;
+        font-weight: 500;
+        text-decoration: none;
+        cursor: pointer;
+        transition: border-color 100ms ease, background-color 100ms ease;
+      }
+
+      .btn-row:hover {
+        border-color: var(--ink-primary);
+        background: var(--bg-subtle);
+      }
+
+      .btn-download {
+        background: var(--sonic-blue);
+        color: #ffffff;
+        border-color: var(--sonic-blue-dark);
+        font-weight: 600;
+      }
+
+      .btn-download:hover {
+        background: var(--sonic-blue-dark);
+        border-color: var(--ink-primary);
+      }
+
+      .btn-delete-danger {
+        background: var(--sonic-red);
+        color: #ffffff;
+        border-color: var(--border-strong);
+        font-weight: 600;
+      }
+
+      .btn-delete-danger:hover {
+        background: var(--sonic-red-hover);
+      }
+
+      /* Estado vazio e erro */
+      .empty-state {
+        padding: 56px 24px;
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .empty-title {
+        margin: 0;
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--ink-primary);
+      }
+
+      .empty-desc {
+        margin: 0;
+        font-size: 13px;
+        color: var(--ink-secondary);
+        max-width: 360px;
+      }
+
+      .error-banner {
+        margin: 16px 20px;
+        padding: 12px 16px;
+        background: var(--err-bg);
+        color: var(--err-ink);
+        border: 1px solid #f87171;
+        font-size: 13px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      /* Sobreposição de arraste na janela inteira */
+      .window-drop-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 84, 232, 0.9);
+        color: #ffffff;
+        z-index: 40;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        pointer-events: none;
+      }
+
+      .window-drop-box {
+        border: 3px dashed var(--sonic-gold);
+        padding: 40px 48px;
+        text-align: center;
+        max-width: 520px;
+      }
+
+      .window-drop-box h2 {
+        margin: 0;
+        font-size: 24px;
+        font-weight: 700;
+      }
+
+      .window-drop-box p {
+        margin: 8px 0 0;
+        font-size: 14px;
+        color: #ffffff;
+      }
+
+      /* Notificação discreta */
+      .toast {
+        position: fixed;
+        bottom: 24px;
+        right: 24px;
+        z-index: 50;
+        background: var(--ink-primary);
+        color: #ffffff;
+        border: 1.5px solid var(--sonic-gold);
+        padding: 11px 16px;
+        font-size: 13px;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        box-shadow: 0 8px 24px rgba(17, 19, 24, 0.18);
+      }
+
+      .toast.is-error {
+        border-color: #f87171;
+        background: #7f1d1d;
+      }
+
+      /* Rodapé */
+      .footer {
+        max-width: 1280px;
+        width: 100%;
+        margin: 0 auto;
+        padding: 0 24px 24px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        font-family: var(--font-mono);
+        font-size: 12px;
+        color: var(--ink-muted);
+      }
+
+      .spin {
+        animation: spin 0.9s linear infinite;
+      }
+
+      @keyframes spin {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .spin {
+          animation: none;
+        }
+        * {
+          transition-duration: 0.01ms !important;
         }
       }
-    </script>
-    
-    <!-- Vue 3 & Font Awesome Pro/Free CDN -->
-    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet" />
-    
-    <style>
-      [v-cloak] { display: none; }
-      body {
-        background-color: #090d16;
-        background-image: 
-          radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.08) 0px, transparent 50%),
-          radial-gradient(at 100% 100%, rgba(56, 189, 248, 0.05) 0px, transparent 50%);
-        background-attachment: fixed;
+
+      @media (max-width: 920px) {
+        .workspace {
+          grid-template-columns: 1fr;
+          padding: 20px 16px 32px;
+        }
+        .topbar-inner {
+          padding: 14px 16px;
+        }
+        .footer {
+          padding: 0 16px 20px;
+        }
       }
-      /* Scrollbar fluida e minimalista */
-      ::-webkit-scrollbar { width: 6px; }
-      ::-webkit-scrollbar-track { background: transparent; }
-      ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 9999px; }
-      ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.2); }
+
+      @media (max-width: 600px) {
+        .file-row {
+          grid-template-columns: minmax(0, 1fr) auto;
+          grid-template-rows: auto auto;
+          gap: 10px 12px;
+          padding: 12px 14px;
+        }
+        .file-identity {
+          grid-column: 1 / -1;
+          grid-row: 1;
+        }
+        .file-size {
+          text-align: left;
+          grid-column: 1;
+          grid-row: 2;
+        }
+        .row-actions {
+          grid-column: 2;
+          grid-row: 2;
+        }
+        .btn-label-hide-xs {
+          display: none;
+        }
+        .search-wrap {
+          max-width: none;
+          width: 100%;
+        }
+      }
     </style>
   </head>
-  
-  <body class="text-slate-200 font-sans antialiased min-h-screen flex flex-col justify-between selection:bg-accent-500 selection:text-white p-4 sm:p-8">
-    <div id="app" v-cloak class="max-w-4xl mx-auto w-full space-y-6">
-      
-      <!-- Topbar Header -->
-      <header class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 p-5 rounded-2xl bg-surface-card border border-surface-border backdrop-blur-xl shadow-glow">
-        <div class="flex items-center gap-3.5">
-          <div class="relative flex items-center justify-center w-11 h-11 rounded-xl bg-gradient-to-b from-accent-500 to-accent-600 text-white shadow-lg shadow-accent-500/25 border border-white/20">
-            <i class="fa-solid fa-cloud-arrow-up text-lg"></i>
-            <span class="absolute -top-1 -right-1 flex h-3 w-3">
-              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-              <span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-500 border-2 border-surface-base"></span>
-            </span>
-          </div>
-          <div>
-            <div class="flex items-center gap-2">
-              <h1 class="text-lg font-bold tracking-tight text-white font-mono">DashDrop</h1>
-              <span class="px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider bg-accent-500/10 text-accent-400 border border-accent-500/20 rounded-md">LAN Node</span>
-            </div>
-            <p class="text-xs text-slate-400 mt-0.5">Transferência p2p de alta velocidade no escritório</p>
-          </div>
-        </div>
-
-        <!-- Estatísticas da Rede -->
-        <div class="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-end">
-          <div class="text-right hidden sm:block">
-            <p class="text-[11px] text-slate-400 font-medium">Armazenamento Local</p>
-            <p class="text-xs font-mono font-semibold text-slate-200">{{ formatSize(totalStorage) }} em uso</p>
-          </div>
-          
-          <button 
-            @click="fetchFiles" 
-            :disabled="loading"
-            class="h-9 px-3.5 rounded-xl bg-surface-subtle hover:bg-white/5 border border-surface-border text-xs font-medium text-slate-300 flex items-center gap-2 transition-all active:scale-95 disabled:opacity-50"
-            title="Atualizar lista (R)"
-          >
-            <i class="fa-solid fa-arrows-rotate text-[11px]" :class="{'animate-spin': loading}"></i>
-            <span>Sincronizar</span>
-          </button>
-        </div>
-      </header>
-
-      <!-- Dropzone / Drag-and-Drop Area -->
-      <section 
-        class="relative group rounded-2xl border-2 border-dashed transition-all duration-300 overflow-hidden cursor-pointer backdrop-blur-md"
-        :class="dragover 
-          ? 'border-accent-500 bg-accent-500/10 shadow-glow-active scale-[1.008]' 
-          : 'border-surface-border hover:border-white/20 bg-surface-card/60 hover:bg-surface-card'"
-        @dragover.prevent="dragover = true"
-        @dragleave.prevent="dragover = false"
-        @drop.prevent="handleDrop"
-        @click="!uploading && $refs.fileInput.click()"
-      >
-        <input type="file" ref="fileInput" @change="handleFileSelect" class="hidden" multiple />
-
-        <div class="p-8 sm:p-12 text-center flex flex-col items-center justify-center">
-          <!-- Ícone animado no hover -->
-          <div class="w-14 h-14 rounded-2xl bg-surface-subtle border border-surface-border flex items-center justify-center text-slate-400 group-hover:text-accent-400 group-hover:scale-110 group-hover:border-accent-500/30 transition-all duration-300 mb-4 shadow-inner">
-            <i class="fa-solid fa-arrow-up-from-bracket text-xl"></i>
+  <body>
+    <div id="app" v-cloak class="app-shell">
+      <header class="topbar">
+        <div class="topbar-inner">
+          <div class="brand-group">
+            <h1 class="brand-title">DashDrop</h1>
+            <span class="host-tag">{{ hostLabel }}</span>
           </div>
 
-          <h2 class="text-base font-semibold text-white tracking-tight mb-1">
-            Arraste e solte qualquer arquivo aqui
-          </h2>
-          <p class="text-xs text-slate-400 max-w-sm mb-4">
-            Ou navegue no explorador de arquivos local. Sem limites de tamanho graças ao buffer de stream em disco.
-          </p>
-
-          <div class="flex items-center gap-4 text-[11px] text-slate-500 font-mono">
-            <span class="flex items-center gap-1.5"><i class="fa-solid fa-check text-emerald-500"></i> Chunk streaming</span>
-            <span class="flex items-center gap-1.5"><i class="fa-solid fa-check text-emerald-500"></i> Sem compressão</span>
-            <span class="flex items-center gap-1.5"><i class="fa-solid fa-check text-emerald-500"></i> Privado na LAN</span>
-          </div>
-        </div>
-
-        <!-- Barra de Progresso Sobreposta Durante o Envio -->
-        <div v-if="uploading" class="absolute inset-0 bg-slate-950/85 backdrop-blur-md p-6 flex flex-col justify-center items-center z-20">
-          <div class="w-full max-w-md space-y-3">
-            <div class="flex justify-between items-center text-xs">
-              <span class="font-medium text-slate-200 truncate max-w-[280px]">{{ currentFile }}</span>
-              <span class="font-mono text-accent-400 font-semibold">{{ progress }}%</span>
-            </div>
-            
-            <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden border border-white/5">
-              <div 
-                class="h-full bg-gradient-to-r from-accent-500 to-sky-400 rounded-full transition-all duration-150 ease-out"
-                :style="{ width: progress + '%' }"
-              ></div>
-            </div>
-
-            <div class="flex justify-between text-[11px] text-slate-500 font-mono">
-              <span class="animate-pulse flex items-center gap-1.5">
-                <i class="fa-solid fa-circle text-[6px] text-accent-400"></i> Gravando blocos no SQLite...
-              </span>
-              <span>1000 Mbps</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Seção Principal: Lista de Arquivos -->
-      <main class="rounded-2xl bg-surface-card border border-surface-border backdrop-blur-xl shadow-2xl overflow-hidden">
-        
-        <!-- Toolbar Superior da Tabela -->
-        <div class="p-4 sm:px-6 border-b border-surface-border flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3 bg-white/[0.01]">
-          <div class="flex items-center gap-2">
-            <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400 font-mono">
-              Arquivos Disponíveis
-            </h3>
-            <span class="px-2 py-0.5 rounded-full text-[11px] font-mono font-medium bg-surface-subtle text-slate-300 border border-surface-border">
-              {{ filteredFiles.length }}
-            </span>
-          </div>
-
-          <!-- Busca Instantânea com Tecla de Atalho -->
-          <div class="relative flex-1 max-w-xs">
-            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-xs"></i>
-            <input 
-              v-model="searchQuery" 
-              type="text" 
-              placeholder="Filtrar arquivos... (pressione /)" 
-              ref="searchInput"
-              class="w-full h-8 pl-8 pr-8 rounded-lg bg-surface-subtle border border-surface-border focus:border-accent-500/50 focus:ring-1 focus:ring-accent-500/30 text-xs text-slate-200 placeholder:text-slate-500 outline-none transition-all"
-            />
-            <span v-if="!searchQuery" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] font-mono text-slate-500 border border-surface-border px-1.5 py-0.2 rounded bg-white/[0.02]">
-              /
-            </span>
-            <button 
-              v-else 
-              @click="searchQuery = ''" 
-              class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-xs"
+          <div class="topbar-meta">
+            <span class="storage-stat">{{ files.length }} {{ files.length === 1 ? 'arquivo' : 'arquivos' }} · {{ formatSize(totalStorage) }}</span>
+            <button
+              type="button"
+              class="btn-sync"
+              @click="fetchFiles"
+              :disabled="loading"
+              title="Atualizar lista (R)"
             >
-              <i class="fa-solid fa-xmark"></i>
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                :class="{ spin: loading }"
+                aria-hidden="true"
+              >
+                <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+                <polyline points="21 3 21 9 15 9" />
+              </svg>
+              <span>{{ loading ? 'Atualizando' : 'Atualizar' }}</span>
             </button>
           </div>
         </div>
+      </header>
 
-        <!-- Estado Vazio (Nenhum Arquivo ou Busca Sem Resultados) -->
-        <div v-if="filteredFiles.length === 0" class="py-16 px-4 text-center">
-          <div class="w-12 h-12 rounded-2xl bg-surface-subtle border border-surface-border flex items-center justify-center text-slate-500 mx-auto mb-3">
-            <i class="fa-regular fa-folder-open text-xl"></i>
+      <div class="workspace">
+        <aside
+          class="drop-panel"
+          :class="{ 'is-dragover': dragover }"
+          @dragover.prevent="dragover = true"
+          @dragleave.prevent="dragover = false"
+          @drop.prevent="handleDrop"
+        >
+          <div>
+            <h2 class="drop-heading">Solte ou escolha arquivos para enviar na rede</h2>
+            <p class="drop-copy">
+              Os arquivos vão direto para o disco local e ficam disponíveis para qualquer aparelho conectado à mesma rede.
+            </p>
           </div>
-          <p class="text-sm font-medium text-slate-300">
-            {{ searchQuery ? 'Nenhum resultado encontrado' : 'Nenhum arquivo compartilhado' }}
-          </p>
-          <p class="text-xs text-slate-500 mt-1 max-w-xs mx-auto">
-            {{ searchQuery ? 'Verifique a digitação ou limpe o filtro de busca.' : 'Arraste um documento para a caixa acima para disponibilizar na rede local.' }}
-          </p>
-        </div>
 
-        <!-- Lista de Ficheiros -->
-        <ul v-else class="divide-y divide-surface-border">
-          <li 
-            v-for="file in filteredFiles" 
-            :key="file.id" 
-            class="px-4 sm:px-6 py-3.5 hover:bg-white/[0.02] flex items-center justify-between gap-4 transition-colors group"
-          >
-            <!-- Detalhes do Arquivo -->
-            <div class="flex items-center gap-3.5 min-w-0">
-              <div class="w-10 h-10 rounded-xl bg-surface-subtle border border-surface-border flex items-center justify-center shrink-0 group-hover:border-accent-500/30 transition-colors">
-                <i :class="[getFileIcon(file.name), getFileColor(file.name)]" class="text-base"></i>
+          <div>
+            <input
+              type="file"
+              ref="fileInput"
+              @change="handleFileSelect"
+              class="hidden"
+              style="display: none"
+              multiple
+            />
+            <button type="button" class="btn-upload" @click="$refs.fileInput.click()">
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="17 8 12 3 7 8" />
+                <line x1="12" y1="3" x2="12" y2="15" />
+              </svg>
+              <span>Selecionar arquivos</span>
+            </button>
+          </div>
+
+          <div v-if="uploadQueue.length > 0" class="queue-section" aria-live="polite">
+            <div class="queue-header">
+              <span>Fila de envio ({{ uploadQueue.length }})</span>
+              <button
+                v-if="!hasActiveUploads"
+                type="button"
+                class="btn-row"
+                style="height: 24px; padding: 0 8px; font-size: 11px"
+                @click="clearFinishedQueue"
+              >
+                Limpar
+              </button>
+            </div>
+
+            <div v-for="item in uploadQueue" :key="item.uid" class="queue-item">
+              <div class="queue-item-top">
+                <span class="queue-name" :title="item.name">{{ item.name }}</span>
+                <span class="queue-status" :class="item.status">
+                  <template v-if="item.status === 'queued'">Na fila</template>
+                  <template v-else-if="item.status === 'uploading'">{{ item.progress }}%</template>
+                  <template v-else-if="item.status === 'done'">Enviado</template>
+                  <template v-else>Erro</template>
+                </span>
               </div>
-              <div class="min-w-0">
-                <p class="text-xs sm:text-sm font-medium text-slate-200 truncate group-hover:text-white transition-colors" :title="file.name">
-                  {{ file.name }}
-                </p>
-                <div class="flex items-center gap-2 text-[11px] text-slate-500 font-mono mt-0.5">
-                  <span class="text-slate-400">{{ formatSize(file.size) }}</span>
-                  <span>•</span>
-                  <span class="text-slate-600 truncate max-w-[80px]" :title="file.id">#{{ file.id.substring(0, 8) }}</span>
+              <div v-if="item.status === 'uploading' || item.status === 'queued'" class="progress-track">
+                <div class="progress-fill" :style="{ width: item.progress + '%' }"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="drop-hint">
+            Dica: você pode arrastar vários arquivos de uma vez sobre qualquer parte da janela.
+          </div>
+        </aside>
+
+        <main class="manifest-panel">
+          <div class="manifest-toolbar">
+            <div class="manifest-title-group">
+              <h2 class="manifest-title">Arquivos na rede</h2>
+              <span class="count-pill">{{ filteredFiles.length }}</span>
+            </div>
+
+            <div class="search-wrap">
+              <svg
+                class="search-icon"
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+              <input
+                v-model="searchQuery"
+                type="search"
+                ref="searchInput"
+                class="search-input"
+                placeholder="Filtrar por nome..."
+                aria-label="Filtrar arquivos por nome"
+              />
+              <span v-if="!searchQuery" class="search-kbd" aria-hidden="true">/</span>
+              <button
+                v-else
+                type="button"
+                class="search-clear"
+                @click="searchQuery = ''"
+                aria-label="Limpar busca"
+              >
+                <svg
+                  width="13"
+                  height="13"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div v-if="fetchError" class="error-banner" role="alert">
+            <span>{{ fetchError }}</span>
+            <button type="button" class="btn-row" @click="fetchFiles">Tentar novamente</button>
+          </div>
+
+          <div v-if="filteredFiles.length === 0 && !fetchError" class="empty-state">
+            <svg
+              width="32"
+              height="32"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="#64748b"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
+            </svg>
+            <p class="empty-title">
+              {{ searchQuery ? 'Nenhum arquivo corresponde à busca' : 'Nenhum arquivo compartilhado ainda' }}
+            </p>
+            <p class="empty-desc">
+              {{ searchQuery ? 'Limpe o filtro ou tente outro termo.' : 'Selecione ou solte um arquivo no painel ao lado para disponibilizá-lo na rede.' }}
+            </p>
+            <button v-if="searchQuery" type="button" class="btn-row" @click="searchQuery = ''">
+              Limpar filtro
+            </button>
+          </div>
+
+          <ul v-else class="file-list">
+            <li v-for="file in filteredFiles" :key="file.id" class="file-row">
+              <div class="file-identity">
+                <span class="ext-badge" :class="getExtClass(file.name)">
+                  {{ getExtLabel(file.name) }}
+                </span>
+                <div class="file-meta-wrap">
+                  <p class="file-name" :title="file.name">{{ file.name }}</p>
+                  <div class="file-sub">
+                    <span>#{{ file.id.substring(0, 8) }}</span>
+                    <span v-if="copiedId === file.id" class="stamp-copied">Link copiado</span>
+                  </div>
                 </div>
               </div>
-            </div>
 
-            <!-- Botões de Ação Rápida -->
-            <div class="flex items-center gap-1.5 shrink-0">
-              <!-- Copiar Link -->
-              <button 
-                @click="copyDownloadLink(file.id)" 
-                class="h-8 w-8 rounded-lg bg-surface-subtle hover:bg-white/10 border border-surface-border text-slate-400 hover:text-white flex items-center justify-center transition-all text-xs active:scale-95" 
-                title="Copiar link de download direto"
-              >
-                <i class="fa-regular fa-copy"></i>
-              </button>
+              <div class="file-size">{{ formatSize(file.size) }}</div>
 
-              <!-- Baixar -->
-              <a 
-                :href="'/api/download/' + file.id" 
-                class="h-8 px-3 rounded-lg bg-accent-500 hover:bg-accent-600 text-white font-medium text-xs flex items-center gap-1.5 transition-all shadow-sm shadow-accent-500/20 active:scale-95"
-              >
-                <i class="fa-solid fa-download text-[11px]"></i>
-                <span class="hidden sm:inline">Baixar</span>
-              </a>
+              <div class="row-actions">
+                <template v-if="confirmingDeleteId === file.id">
+                  <button
+                    type="button"
+                    class="btn-row btn-delete-danger"
+                    @click="deleteFile(file.id)"
+                  >
+                    Confirmar
+                  </button>
+                  <button
+                    type="button"
+                    class="btn-row"
+                    @click="confirmingDeleteId = null"
+                  >
+                    Cancelar
+                  </button>
+                </template>
+                <template v-else>
+                  <button
+                    type="button"
+                    class="btn-row"
+                    @click="copyDownloadLink(file.id)"
+                    title="Copiar link direto"
+                  >
+                    <svg
+                      width="13"
+                      height="13"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <rect x="9" y="9" width="13" height="13" rx="1" />
+                      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                    </svg>
+                    <span class="btn-label-hide-xs">Copiar</span>
+                  </button>
 
-              <!-- Deletar -->
-              <button 
-                @click="deleteFile(file.id)" 
-                class="h-8 w-8 rounded-lg hover:bg-rose-500/10 border border-transparent hover:border-rose-500/30 text-slate-500 hover:text-rose-400 flex items-center justify-center transition-all text-xs active:scale-95" 
-                title="Excluir arquivo permanentemente"
-              >
-                <i class="fa-regular fa-trash-can"></i>
-              </button>
-            </div>
-          </li>
-        </ul>
-      </main>
+                  <a
+                    :href="'/api/download/' + file.id"
+                    class="btn-row btn-download"
+                  >
+                    <svg
+                      width="13"
+                      height="13"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2.2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                      <polyline points="7 10 12 15 17 10" />
+                      <line x1="12" y1="15" x2="12" y2="3" />
+                    </svg>
+                    <span>Baixar</span>
+                  </a>
 
-      <!-- Footer Minimalista -->
-      <footer class="pt-2 pb-6 text-center text-xs font-mono text-slate-600 flex justify-between items-center border-t border-surface-border">
-        <span>DashDrop Engine • Clean Go + SQLite</span>
-        <span class="flex items-center gap-1.5">
-          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> 
-          Porta 8080 Ativa
-        </span>
+                  <button
+                    type="button"
+                    class="btn-row"
+                    @click="askDelete(file.id)"
+                    title="Excluir arquivo"
+                    aria-label="Excluir arquivo"
+                  >
+                    <svg
+                      width="13"
+                      height="13"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <polyline points="3 6 5 6 21 6" />
+                      <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                      <path d="M10 11v6" />
+                      <path d="M14 11v6" />
+                      <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+                    </svg>
+                  </button>
+                </template>
+              </div>
+            </li>
+          </ul>
+        </main>
+      </div>
+
+      <footer class="footer">
+        <span>DashDrop · Armazenamento local em disco</span>
+        <span>Atalhos: / busca · R atualiza</span>
       </footer>
 
-      <!-- Toast Flutuante Ultra-Clean -->
-      <transition 
-        enter-active-class="transform ease-out duration-200 transition" 
-        enter-from-class="translate-y-4 opacity-0 scale-95" 
-        enter-to-class="translate-y-0 opacity-100 scale-100" 
-        leave-active-class="transition ease-in duration-150" 
-        leave-from-class="opacity-100 scale-100" 
-        leave-to-class="translate-y-2 opacity-0 scale-95"
-      >
-        <div 
-          v-if="toast.show" 
-          class="fixed bottom-6 right-6 flex items-center gap-2.5 bg-slate-900 border border-surface-border px-4 py-3 rounded-xl shadow-2xl z-50 text-xs font-medium text-slate-200"
-        >
-          <i :class="toast.icon" :class="toast.type === 'success' ? 'text-emerald-400' : 'text-rose-400'"></i>
-          <span>{{ toast.message }}</span>
+      <div v-if="windowDragover" class="window-drop-overlay" aria-hidden="true">
+        <div class="window-drop-box">
+          <h2>Solte para enviar na rede</h2>
+          <p>Os arquivos serão adicionados à fila de envio imediatamente.</p>
         </div>
-      </transition>
+      </div>
 
+      <div
+        v-if="toast.show"
+        class="toast"
+        :class="{ 'is-error': toast.type === 'error' }"
+        role="status"
+        aria-live="polite"
+      >
+        <span>{{ toast.message }}</span>
+      </div>
     </div>
 
-    <!-- Script Vue 3 -->
     <script>
       const { createApp } = Vue;
 
@@ -309,153 +1110,281 @@
         data() {
           return {
             files: [],
-            searchQuery: "",
+            searchQuery: '',
             loading: false,
+            fetchError: '',
             dragover: false,
-            uploading: false,
-            progress: 0,
-            currentFile: "",
-            toast: { show: false, message: "", type: "success", icon: "" }
+            windowDragover: false,
+            dragCounter: 0,
+            uploadQueue: [],
+            isProcessingQueue: false,
+            copiedId: null,
+            confirmingDeleteId: null,
+            toast: { show: false, message: '', type: 'success' },
+            toastTimer: null,
+            copiedTimer: null,
           };
         },
         computed: {
+          hostLabel() {
+            return window.location.host || 'localhost:8080';
+          },
           totalStorage() {
             return this.files.reduce((acc, f) => acc + (f.size || 0), 0);
           },
           filteredFiles() {
             if (!this.searchQuery) return this.files;
             const q = this.searchQuery.toLowerCase();
-            return this.files.filter(f => f.name.toLowerCase().includes(q));
-          }
+            return this.files.filter((f) => f.name.toLowerCase().includes(q));
+          },
+          hasActiveUploads() {
+            return this.uploadQueue.some(
+              (item) => item.status === 'queued' || item.status === 'uploading'
+            );
+          },
         },
         mounted() {
           this.fetchFiles();
-          
-          // Atalho "/" para focar rapidamente na busca (estilo GitHub/Linear)
-          window.addEventListener('keydown', (e) => {
-            if (e.key === '/' && document.activeElement !== this.$refs.searchInput) {
-              e.preventDefault();
-              this.$refs.searchInput?.focus();
-            }
-          });
+
+          window.addEventListener('keydown', this.handleKeydown);
+          window.addEventListener('dragenter', this.onWindowDragEnter);
+          window.addEventListener('dragleave', this.onWindowDragLeave);
+          window.addEventListener('dragover', this.onWindowDragOver);
+          window.addEventListener('drop', this.onWindowDrop);
+        },
+        beforeUnmount() {
+          window.removeEventListener('keydown', this.handleKeydown);
+          window.removeEventListener('dragenter', this.onWindowDragEnter);
+          window.removeEventListener('dragleave', this.onWindowDragLeave);
+          window.removeEventListener('dragover', this.onWindowDragOver);
+          window.removeEventListener('drop', this.onWindowDrop);
         },
         methods: {
+          handleKeydown(e) {
+            const tag = document.activeElement?.tagName;
+            const isTyping = tag === 'INPUT' || tag === 'TEXTAREA';
+
+            if (e.key === '/' && !isTyping) {
+              e.preventDefault();
+              this.$refs.searchInput?.focus();
+            } else if ((e.key === 'r' || e.key === 'R') && !isTyping && !e.ctrlKey && !e.metaKey) {
+              e.preventDefault();
+              this.fetchFiles();
+            } else if (e.key === 'Escape') {
+              if (this.confirmingDeleteId) {
+                this.confirmingDeleteId = null;
+              } else if (document.activeElement === this.$refs.searchInput) {
+                this.searchQuery = '';
+                this.$refs.searchInput.blur();
+              }
+            }
+          },
+          onWindowDragEnter(e) {
+            if (e.dataTransfer && Array.from(e.dataTransfer.types).includes('Files')) {
+              this.dragCounter += 1;
+              this.windowDragover = true;
+            }
+          },
+          onWindowDragLeave() {
+            this.dragCounter = Math.max(0, this.dragCounter - 1);
+            if (this.dragCounter === 0) {
+              this.windowDragover = false;
+            }
+          },
+          onWindowDragOver(e) {
+            e.preventDefault();
+          },
+          onWindowDrop(e) {
+            e.preventDefault();
+            this.dragCounter = 0;
+            this.windowDragover = false;
+            this.dragover = false;
+            if (e.dataTransfer?.files?.length > 0) {
+              this.enqueueFiles(e.dataTransfer.files);
+            }
+          },
           showToast(message, type = 'success') {
-            this.toast = {
-              show: true,
-              message,
-              type,
-              icon: type === 'success' ? 'fa-solid fa-circle-check' : 'fa-solid fa-triangle-exclamation'
-            };
-            setTimeout(() => { this.toast.show = false; }, 3200);
+            clearTimeout(this.toastTimer);
+            this.toast = { show: true, message, type };
+            this.toastTimer = setTimeout(() => {
+              this.toast.show = false;
+            }, 3200);
           },
           async fetchFiles() {
             this.loading = true;
+            this.fetchError = '';
             try {
-              const res = await fetch("/api/files");
-              if (res.ok) {
-                this.files = await res.json();
+              const res = await fetch('/api/files');
+              if (!res.ok) {
+                throw new Error('HTTP ' + res.status);
               }
+              this.files = await res.json();
             } catch (e) {
-              this.showToast("Falha ao comunicar com o nó local", "error");
+              this.fetchError = 'Não foi possível carregar a lista de arquivos do servidor local.';
+              this.showToast('Falha ao comunicar com o servidor', 'error');
             } finally {
               this.loading = false;
             }
           },
           formatSize(bytes) {
-            if (!bytes || bytes === 0) return "0 B";
+            if (!bytes || bytes === 0) return '0 B';
             const k = 1024;
-            const sizes = ["B", "KB", "MB", "GB", "TB"];
+            const sizes = ['B', 'KB', 'MB', 'GB', 'TB'];
             const i = Math.floor(Math.log(bytes) / Math.log(k));
-            return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + " " + sizes[i];
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
           },
-          getFileIcon(filename) {
-            const ext = filename.split('.').pop().toLowerCase();
-            if (['png', 'jpg', 'jpeg', 'svg', 'webp', 'gif'].includes(ext)) return 'fa-regular fa-image';
-            if (['zip', 'tar', 'gz', '7z', 'rar', 'xz'].includes(ext)) return 'fa-regular fa-file-zipper';
-            if (['pdf'].includes(ext)) return 'fa-regular fa-file-pdf';
-            if (['mp4', 'mkv', 'mov', 'webm'].includes(ext)) return 'fa-regular fa-file-video';
-            if (['mp3', 'wav', 'flac'].includes(ext)) return 'fa-regular fa-file-audio';
-            if (['go', 'js', 'ts', 'py', 'rs', 'sh', 'sql', 'json'].includes(ext)) return 'fa-solid fa-code';
-            return 'fa-regular fa-file-lines';
+          getExtLabel(filename) {
+            const parts = filename.split('.');
+            if (parts.length < 2) return 'ARQ';
+            const ext = parts.pop().toUpperCase();
+            return ext.length > 4 ? ext.slice(0, 4) : ext;
           },
-          getFileColor(filename) {
+          getExtClass(filename) {
             const ext = filename.split('.').pop().toLowerCase();
-            if (['png', 'jpg', 'jpeg', 'webp', 'svg'].includes(ext)) return 'text-sky-400';
-            if (['pdf'].includes(ext)) return 'text-rose-400';
-            if (['zip', 'tar', 'gz'].includes(ext)) return 'text-amber-400';
-            if (['go', 'js', 'py', 'sh', 'rs'].includes(ext)) return 'text-emerald-400';
-            return 'text-slate-400';
+            if (['pdf', 'doc', 'docx', 'txt', 'md', 'rtf'].includes(ext)) return 'ext-doc';
+            if (['csv', 'xlsx', 'xls', 'ods'].includes(ext)) return 'ext-sheet';
+            if (['zip', 'tar', 'gz', '7z', 'rar', 'xz'].includes(ext)) return 'ext-archive';
+            if (['png', 'jpg', 'jpeg', 'webp', 'svg', 'gif', 'mp4', 'mkv', 'mov', 'mp3', 'wav'].includes(ext)) return 'ext-media';
+            if (['go', 'js', 'ts', 'py', 'rs', 'sh', 'sql', 'json', 'html', 'css'].includes(ext)) return 'ext-code';
+            return 'ext-default';
           },
           copyDownloadLink(id) {
             const url = `${window.location.origin}/api/download/${id}`;
-            navigator.clipboard.writeText(url).then(() => {
-              this.showToast("Link direto copiado para a área de transferência!");
-            }).catch(() => {
-              this.showToast("Não foi possível copiar o link", "error");
-            });
+            const markCopied = () => {
+              clearTimeout(this.copiedTimer);
+              this.copiedId = id;
+              this.copiedTimer = setTimeout(() => {
+                this.copiedId = null;
+              }, 3000);
+              this.showToast('Link direto copiado');
+            };
+
+            if (navigator.clipboard && window.isSecureContext) {
+              navigator.clipboard.writeText(url).then(markCopied).catch(() => {
+                this.fallbackCopy(url, markCopied);
+              });
+            } else {
+              this.fallbackCopy(url, markCopied);
+            }
+          },
+          fallbackCopy(text, onSuccess) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.setAttribute('readonly', '');
+            textarea.style.position = 'fixed';
+            textarea.style.left = '-9999px';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+              const ok = document.execCommand('copy');
+              if (ok) {
+                onSuccess();
+              } else {
+                this.showToast('Não foi possível copiar o link', 'error');
+              }
+            } catch (err) {
+              this.showToast('Não foi possível copiar o link', 'error');
+            } finally {
+              document.body.removeChild(textarea);
+            }
           },
           handleDrop(e) {
             this.dragover = false;
-            if (e.dataTransfer.files.length > 0) {
-              this.uploadFile(e.dataTransfer.files[0]);
+            this.windowDragover = false;
+            this.dragCounter = 0;
+            if (e.dataTransfer?.files?.length > 0) {
+              this.enqueueFiles(e.dataTransfer.files);
             }
           },
           handleFileSelect(e) {
-            if (e.target.files.length > 0) {
-              this.uploadFile(e.target.files[0]);
+            if (e.target.files?.length > 0) {
+              this.enqueueFiles(e.target.files);
+              e.target.value = '';
             }
           },
-          uploadFile(file) {
-            this.uploading = true;
-            this.currentFile = file.name;
-            this.progress = 0;
+          enqueueFiles(fileList) {
+            const items = Array.from(fileList).map((file, idx) => ({
+              uid: Date.now() + '-' + idx + '-' + Math.random().toString(36).slice(2, 7),
+              file,
+              name: file.name,
+              progress: 0,
+              status: 'queued',
+            }));
+            this.uploadQueue.push(...items);
+            if (!this.isProcessingQueue) {
+              this.processNextInQueue();
+            }
+          },
+          processNextInQueue() {
+            const next = this.uploadQueue.find((item) => item.status === 'queued');
+            if (!next) {
+              this.isProcessingQueue = false;
+              return;
+            }
+            this.isProcessingQueue = true;
+            this.uploadSingle(next);
+          },
+          uploadSingle(queueItem) {
+            queueItem.status = 'uploading';
+            queueItem.progress = 0;
 
             const formData = new FormData();
-            formData.append("file", file);
+            formData.append('file', queueItem.file);
 
             const xhr = new XMLHttpRequest();
-            xhr.open("POST", "/api/upload", true);
+            xhr.open('POST', '/api/upload', true);
 
             xhr.upload.onprogress = (e) => {
               if (e.lengthComputable) {
-                this.progress = Math.round((e.loaded / e.total) * 100);
+                queueItem.progress = Math.round((e.loaded / e.total) * 100);
               }
             };
 
             xhr.onload = () => {
-              this.uploading = false;
               if (xhr.status === 201) {
-                this.showToast(`"${file.name}" compartilhado com sucesso!`);
+                queueItem.status = 'done';
+                queueItem.progress = 100;
+                this.showToast(`"${queueItem.name}" enviado`);
                 this.fetchFiles();
               } else {
-                this.showToast("Erro ao processar arquivo no servidor", "error");
+                queueItem.status = 'error';
+                this.showToast(`Falha ao enviar "${queueItem.name}"`, 'error');
               }
+              this.processNextInQueue();
             };
 
             xhr.onerror = () => {
-              this.uploading = false;
-              this.showToast("Falha na conexão durante a transferência", "error");
+              queueItem.status = 'error';
+              this.showToast(`Erro de rede ao enviar "${queueItem.name}"`, 'error');
+              this.processNextInQueue();
             };
 
             xhr.send(formData);
           },
+          clearFinishedQueue() {
+            this.uploadQueue = this.uploadQueue.filter(
+              (item) => item.status === 'queued' || item.status === 'uploading'
+            );
+          },
+          askDelete(id) {
+            this.confirmingDeleteId = id;
+          },
           async deleteFile(id) {
-            if (!confirm("Remover este arquivo permanentemente do disco?")) return;
             try {
               const res = await fetch(`/api/files/${id}`, { method: 'DELETE' });
               if (res.status === 204) {
-                this.showToast("Arquivo removido do nó");
+                this.confirmingDeleteId = null;
+                this.showToast('Arquivo excluído');
                 this.fetchFiles();
               } else {
-                this.showToast("Erro ao excluir arquivo", "error");
+                this.showToast('Não foi possível excluir o arquivo', 'error');
               }
             } catch (e) {
-              this.showToast("Falha de rede ao tentar deletar", "error");
+              this.showToast('Falha de rede ao tentar excluir', 'error');
             }
-          }
+          },
         },
-      }).mount("#app");
+      }).mount('#app');
     </script>
   </body>
 </html>
