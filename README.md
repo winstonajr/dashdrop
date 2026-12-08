@@ -42,6 +42,23 @@ air
 
 The server binds to `0.0.0.0:8080`. Open `http://localhost:8080` locally, or `http://<your-lan-ip>:8080` from other devices on the same network.
 
+### Running with Docker
+
+```bash
+docker run -d \
+  --name dashdrop \
+  -p 8080:8080 \
+  -v $(pwd)/data:/app/data \
+  --restart unless-stopped \
+  winajr/dashdrop:latest
+```
+
+Or with Docker Compose:
+
+```bash
+docker compose up -d
+```
+
 ## Project Structure
 
 ```text
